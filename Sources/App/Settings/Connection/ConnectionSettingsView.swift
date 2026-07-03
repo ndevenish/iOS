@@ -16,6 +16,7 @@ struct ConnectionSettingsView: View {
     @State private var showDeleteError = false
     @State private var showInternalURLSheet = false
     @State private var showExternalURLSheet = false
+    @State private var showCustomHeadersSheet = false
     @State private var showLocationPrivacySheet = false
     @State private var showSensorPrivacySheet = false
     @State private var showCertificateImporter = false
@@ -103,6 +104,19 @@ struct ConnectionSettingsView: View {
                         }
                     }
                 }
+            }
+        }
+        .sheet(isPresented: $showCustomHeadersSheet) {
+            NavigationView {
+                CustomHeadersView(server: viewModel.server)
+                    .navigationViewStyle(.stack)
+                    .toolbar {
+                        ToolbarItem(placement: .topBarLeading) {
+                            CloseButton {
+                                showCustomHeadersSheet = false
+                            }
+                        }
+                    }
             }
         }
         .sheet(isPresented: $showLocationPrivacySheet) {
@@ -307,6 +321,15 @@ struct ConnectionSettingsView: View {
                         value: viewModel.externalURL
                     )
                 }
+
+                NavigationLink {
+                    CustomHeadersView(server: viewModel.server)
+                } label: {
+                    NavigationRow(
+                        title: L10n.Settings.ConnectionSection.CustomHeaders.title,
+                        value: viewModel.customHeadersSummary
+                    )
+                }
             } else {
                 Button {
                     showInternalURLSheet = true
@@ -325,6 +348,17 @@ struct ConnectionSettingsView: View {
                     NavigationRow(
                         title: L10n.Settings.ConnectionSection.ExternalBaseUrl.title,
                         value: viewModel.externalURL
+                    )
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+
+                Button {
+                    showCustomHeadersSheet = true
+                } label: {
+                    NavigationRow(
+                        title: L10n.Settings.ConnectionSection.CustomHeaders.title,
+                        value: viewModel.customHeadersSummary
                     )
                     .contentShape(Rectangle())
                 }

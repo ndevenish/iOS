@@ -3742,6 +3742,28 @@ public enum L10n {
           public static var title: String { return L10n.tr("Localizable", "settings.connection_section.connection_access_security_level.undefined.title") }
         }
       }
+      public enum CustomHeaders {
+        /// Add Header
+        public static var addHeader: String { return L10n.tr("Localizable", "settings.connection_section.custom_headers.add_header") }
+        /// Headers
+        public static var header: String { return L10n.tr("Localizable", "settings.connection_section.custom_headers.header") }
+        /// Header name (e.g. Authorization)
+        public static var namePlaceholder: String { return L10n.tr("Localizable", "settings.connection_section.custom_headers.name_placeholder") }
+        /// None
+        public static var none: String { return L10n.tr("Localizable", "settings.connection_section.custom_headers.none") }
+        /// Custom Headers
+        public static var title: String { return L10n.tr("Localizable", "settings.connection_section.custom_headers.title") }
+        /// Value
+        public static var valuePlaceholder: String { return L10n.tr("Localizable", "settings.connection_section.custom_headers.value_placeholder") }
+        /// These headers are attached to every request the app makes to the external URL (%@), including the WebSocket connection. Use them for an authenticating reverse proxy in front of Home Assistant. Note: due to a WebView limitation, headers cannot be added to resources the dashboard loads itself (images, API calls made by the frontend).
+        public static func footer(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "settings.connection_section.custom_headers.footer", String(describing: p1))
+        }
+        public enum FooterNoUrl {
+          /// These headers will be attached to every request the app makes to the external URL. Set an external URL for this server to use them.
+          public static var message: String { return L10n.tr("Localizable", "settings.connection_section.custom_headers.footer_no_url.message") }
+        }
+      }
       public enum DeleteServer {
         /// Are you sure you wish to delete this server?
         public static var message: String { return L10n.tr("Localizable", "settings.connection_section.delete_server.message") }
