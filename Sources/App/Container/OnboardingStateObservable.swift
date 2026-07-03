@@ -128,6 +128,7 @@ final class OnboardingStateObservable: ObservableObject {
             let authDetails = try OnboardingAuthDetails(baseURL: baseURL)
             authDetails.exceptions = connectionInfo.securityExceptions
             authDetails.clientCertificate = connectionInfo.clientCertificate
+            authDetails.headers = connectionInfo.externalHeaders(for: baseURL)
             let login = OnboardingAuthLoginImpl()
             firstly {
                 login.open(authDetails: authDetails, sender: presenter)
@@ -137,7 +138,8 @@ final class OnboardingStateObservable: ObservableObject {
                     authorizationCode: result.code,
                     baseURL: correctedURL ?? baseURL,
                     exceptions: authDetails.exceptions,
-                    clientCertificate: authDetails.clientCertificate
+                    clientCertificate: authDetails.clientCertificate,
+                    headers: connectionInfo.externalHeaders(for: correctedURL ?? baseURL)
                 ).map { (correctedURL, $0) }
             }.done { [weak self] correctedURL, tokenInfo in
                 server.update { serverInfo in

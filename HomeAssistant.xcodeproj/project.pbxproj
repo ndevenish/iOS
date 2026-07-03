@@ -1024,6 +1024,8 @@
 		42BF7F312DF867E600875A0F /* HAAppEntityAppIntentEntity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42BF7F2F2DF867E600875A0F /* HAAppEntityAppIntentEntity.swift */; };
 		42BF8DB42EC4E73700DCB7E7 /* ConnectionSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42BF8DB22EC4E73700DCB7E7 /* ConnectionSettingsView.swift */; };
 		42BF8DB52EC4E73700DCB7E7 /* ConnectionSettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42BF8DB32EC4E73700DCB7E7 /* ConnectionSettingsViewModel.swift */; };
+		42C7E1A22F00000100AB12CD /* CustomHeadersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42C7E1A02F00000100AB12CD /* CustomHeadersView.swift */; };
+		42C7E1A32F00000100AB12CD /* CustomHeadersViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42C7E1A12F00000100AB12CD /* CustomHeadersViewModel.swift */; };
 		42C01D922F73C24800EFCFE7 /* LabsLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42C01D912F73C24800EFCFE7 /* LabsLabel.swift */; };
 		42C08CF72BA31F2700172EE5 /* CMSampleBuffer+AudioSamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42C08CF62BA31F2700172EE5 /* CMSampleBuffer+AudioSamples.swift */; };
 		42C0F7C92D47936100BD5C76 /* StatePrecision.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42C0F7C52D4791E800BD5C76 /* StatePrecision.swift */; };
@@ -3015,6 +3017,8 @@
 		42BF8DAF2EC4D69600DCB7E7 /* copilot-instructions.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "copilot-instructions.md"; sourceTree = "<group>"; };
 		42BF8DB22EC4E73700DCB7E7 /* ConnectionSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionSettingsView.swift; sourceTree = "<group>"; };
 		42BF8DB32EC4E73700DCB7E7 /* ConnectionSettingsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionSettingsViewModel.swift; sourceTree = "<group>"; };
+		42C7E1A02F00000100AB12CD /* CustomHeadersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomHeadersView.swift; sourceTree = "<group>"; };
+		42C7E1A12F00000100AB12CD /* CustomHeadersViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomHeadersViewModel.swift; sourceTree = "<group>"; };
 		42C01D912F73C24800EFCFE7 /* LabsLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabsLabel.swift; sourceTree = "<group>"; };
 		42C08CF62BA31F2700172EE5 /* CMSampleBuffer+AudioSamples.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CMSampleBuffer+AudioSamples.swift"; sourceTree = "<group>"; };
 		42C0F7C52D4791E800BD5C76 /* StatePrecision.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatePrecision.swift; sourceTree = "<group>"; };
@@ -4301,6 +4305,8 @@
 			children = (
 				42BF8DB22EC4E73700DCB7E7 /* ConnectionSettingsView.swift */,
 				42BF8DB32EC4E73700DCB7E7 /* ConnectionSettingsViewModel.swift */,
+				42C7E1A02F00000100AB12CD /* CustomHeadersView.swift */,
+				42C7E1A12F00000100AB12CD /* CustomHeadersViewModel.swift */,
 				1178C4E424D5CEB200FDEC3E /* ConnectionURLView.swift */,
 				42AAEE892EC4C57F0049E1F3 /* ConnectionURLViewModel.swift */,
 			);
@@ -9906,6 +9912,8 @@
 				42FCCFE32B9B1B610057783F /* BarcodeScannerCameraView.swift in Sources */,
 				42BF8DB42EC4E73700DCB7E7 /* ConnectionSettingsView.swift in Sources */,
 				42BF8DB52EC4E73700DCB7E7 /* ConnectionSettingsViewModel.swift in Sources */,
+				42C7E1A22F00000100AB12CD /* CustomHeadersView.swift in Sources */,
+				42C7E1A32F00000100AB12CD /* CustomHeadersViewModel.swift in Sources */,
 				4263A6672EFB29620089C338 /* IntentLightEntity.swift in Sources */,
 				4210CCEF2F152ED800B71FB9 /* CameraStreamHLSView.swift in Sources */,
 				4289DDAA2C85AB4C003591C2 /* AssistAppIntent.swift in Sources */,

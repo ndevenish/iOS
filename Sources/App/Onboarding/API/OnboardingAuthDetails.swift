@@ -6,6 +6,9 @@ class OnboardingAuthDetails: Equatable {
     var scheme: String
     var exceptions: SecurityExceptions = .init()
     var clientCertificate: ClientCertificate?
+    /// Custom headers to send with the login page request, e.g. for an authenticating proxy in front of
+    /// the external URL. Only set on re-auth flows; initial onboarding runs against the internal URL.
+    var headers: [String: String] = [:]
 
     init(baseURL: URL) throws {
         guard var components = URLComponents(url: baseURL.serverBaseURL(), resolvingAgainstBaseURL: false) else {
@@ -47,6 +50,7 @@ class OnboardingAuthDetails: Equatable {
         lhs.url == rhs.url &&
             lhs.scheme == rhs.scheme &&
             lhs.exceptions == rhs.exceptions &&
-            lhs.clientCertificate == rhs.clientCertificate
+            lhs.clientCertificate == rhs.clientCertificate &&
+            lhs.headers == rhs.headers
     }
 }

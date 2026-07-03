@@ -52,6 +52,10 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
 
     var loadActiveURLIfNeededInProgress = false
 
+    /// The custom external headers that applied to the last webview navigation, so a header change
+    /// (e.g. fixing proxy credentials) reloads the page even though the base URL is unchanged.
+    var lastLoadedExternalHeaders: [String: String]?
+
     /// Track the timestamp of the last pull-to-refresh action
     var lastPullToRefreshTimestamp: Date?
 

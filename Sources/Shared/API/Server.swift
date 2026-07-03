@@ -244,6 +244,8 @@ extension ServerInfo {
         info.connection.webhookSecret = nil
         info.connection.securityExceptions = .init()
         info.connection.clientCertificate = nil
+        // Custom headers can carry proxy credentials, so keep them out of the non-secret GRDB mirror.
+        info.connection.externalHeaders = [:]
         return info
     }
 

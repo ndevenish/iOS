@@ -835,4 +835,80 @@ class ConnectionInfoTests: XCTestCase {
         XCTAssertEqual(url, internalURL)
         XCTAssertEqual(server.info.connection.activeURLType, .internal)
     }
+
+    // MARK: - Custom external headers
+
+    private func makeInfoWithHeaders(_ headers: [String: String]) -> ConnectionInfo {
+        ConnectionInfo(
+            externalURL: URL(string: "https://external.com:8123"),
+            internalURL: URL(string: "http://internal.com:8123"),
+            cloudhookURL: nil,
+            remoteUIURL: nil,
+            webhookID: "webhook_id1",
+            webhookSecret: nil,
+            internalSSIDs: nil,
+            internalHardwareAddresses: nil,
+            isLocalPushEnabled: false,
+            securityExceptions: .init(),
+            connectionAccessSecurityLevel: .undefined,
+            externalHeaders: headers
+        )
+    }
+
+    func testExternalHeadersReturnedForExternalURLOnly() {
+        let info = makeInfoWithHeaders(["Authorization": "Bearer abc"])
+
+        // Matches external URL (including a path/query on the same base) -> headers returned
+        XCTAssertEqual(
+            info.externalHeaders(for: URL(string: "https://external.com:8123/api/websocket")!),
+            ["Authorization": "Bearer abc"]
+        )
+        // Internal URL -> no headers
+        XCTAssertEqual(info.externalHeaders(for: URL(string: "http://internal.com:8123/api")!), [:])
+        // Unrelated host -> no headers
+        XCTAssertEqual(info.externalHeaders(for: URL(string: "https://elsewhere.com")!), [:])
+    }
+
+    func testExternalHeadersEmptyWhenNoneConfigured() {
+        let info = makeInfoWithHeaders([:])
+        XCTAssertEqual(info.externalHeaders(for: URL(string: "https://external.com:8123")!), [:])
+    }
+
+    func testApplyExternalHeadersDoesNotOverrideExisting() {
+        let info = makeInfoWithHeaders(["Authorization": "Bearer abc", "X-Proxy": "yes"])
+
+        var request = URLRequest(url: URL(string: "https://external.com:8123/api")!)
+        request.setValue("existing", forHTTPHeaderField: "Authorization")
+        info.applyExternalHeaders(to: &request)
+
+        // Existing header preserved, new one added
+        XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "existing")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "X-Proxy"), "yes")
+    }
+
+    func testApplyExternalHeadersSkipsNonExternalURL() {
+        let info = makeInfoWithHeaders(["Authorization": "Bearer abc"])
+
+        var request = URLRequest(url: URL(string: "http://internal.com:8123/api")!)
+        info.applyExternalHeaders(to: &request)
+
+        XCTAssertNil(request.value(forHTTPHeaderField: "Authorization"))
+    }
+
+    func testExternalHeadersSurviveCodableRoundTrip() throws {
+        let info = makeInfoWithHeaders(["Authorization": "Bearer abc", "X-Proxy": "yes"])
+
+        let data = try JSONEncoder().encode(info)
+        let decoded = try JSONDecoder().decode(ConnectionInfo.self, from: data)
+
+        XCTAssertEqual(decoded.externalHeaders, ["Authorization": "Bearer abc", "X-Proxy": "yes"])
+    }
+
+    func testExternalHeadersDefaultsToEmptyWhenAbsentFromDecodedPayload() throws {
+        // Legacy payloads without the key must decode to an empty dictionary rather than fail.
+        let json = #"{"webhookID":"webhook_id1","useCloud":false}"#
+        let decoded = try JSONDecoder().decode(ConnectionInfo.self, from: Data(json.utf8))
+
+        XCTAssertEqual(decoded.externalHeaders, [:])
+    }
 }

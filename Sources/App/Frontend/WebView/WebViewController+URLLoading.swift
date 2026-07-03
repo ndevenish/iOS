@@ -61,7 +61,10 @@ extension WebViewController {
 
             hideNoActiveURLError()
 
-            guard webView.url == nil || webView.url?.baseIsEqual(to: webviewURL) == false else {
+            // A header change (e.g. fixing proxy credentials) needs a reload even on the same base URL.
+            let headersChanged = lastLoadedExternalHeaders != server.info.connection.externalHeaders(for: webviewURL)
+
+            guard webView.url == nil || webView.url?.baseIsEqual(to: webviewURL) == false || headersChanged else {
                 // we also tell the webview -- maybe it failed to connect itself? -- to refresh if needed
                 webView.evaluateJavaScript("checkForMissingHassConnectionAndReload()", completionHandler: nil)
                 return

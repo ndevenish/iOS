@@ -122,7 +122,8 @@ public class HomeAssistantAPI {
                                         }
                                     )
                                 },
-                                clientIdentity: clientIdentityProvider
+                                clientIdentity: clientIdentityProvider,
+                                headers: server.info.connection.externalHeaders(for: activeURL)
                             )
                         } else {
                             Current.clientEventStore.addEvent(.init(

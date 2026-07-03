@@ -1096,6 +1096,14 @@ Home Assistant is open source, advocates for privacy and runs locally in your ho
 "settings.connection_section.connection_access_security_level.most_secure.title" = "Most secure";
 "settings.connection_section.connection_access_security_level.title" = "Connection security level";
 "settings.connection_section.connection_access_security_level.undefined.title" = "Not configured";
+"settings.connection_section.custom_headers.add_header" = "Add Header";
+"settings.connection_section.custom_headers.footer" = "These headers are attached to every request the app makes to the external URL (%@), including the WebSocket connection. Use them for an authenticating reverse proxy in front of Home Assistant. Note: due to a WebView limitation, headers cannot be added to resources the dashboard loads itself (images, API calls made by the frontend).";
+"settings.connection_section.custom_headers.footer_no_url.message" = "These headers will be attached to every request the app makes to the external URL. Set an external URL for this server to use them.";
+"settings.connection_section.custom_headers.header" = "Headers";
+"settings.connection_section.custom_headers.name_placeholder" = "Header name (e.g. Authorization)";
+"settings.connection_section.custom_headers.none" = "None";
+"settings.connection_section.custom_headers.title" = "Custom Headers";
+"settings.connection_section.custom_headers.value_placeholder" = "Value";
 "settings.connection_section.delete_server.message" = "Are you sure you wish to delete this server?";
 "settings.connection_section.delete_server.progress" = "Deleting Server…";
 "settings.connection_section.delete_server.title" = "Delete Server";

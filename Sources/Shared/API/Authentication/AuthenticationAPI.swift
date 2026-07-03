@@ -41,15 +41,23 @@ public class AuthenticationAPI {
 
     init(server: Server) {
         self.server = server
+        // Adapts requests onto the current active URL and attaches any custom external headers —
+        // an authenticating proxy in front of the external URL gates /auth/token like everything else.
+        let interceptor = Interceptor(adapters: [ServerRequestAdapter(server: server)])
+
         // Use custom delegate that supports client certificates (mTLS). Required on watchOS too:
         // token refresh is a REST call, and an mTLS server rejects it without the client cert.
         if server.info.connection.clientCertificate != nil {
             self.session = Session(
                 delegate: ClientCertificateSessionDelegate(server: server),
+                interceptor: interceptor,
                 serverTrustManager: CustomServerTrustManager(server: server)
             )
         } else {
-            self.session = Session(serverTrustManager: CustomServerTrustManager(server: server))
+            self.session = Session(
+                interceptor: interceptor,
+                serverTrustManager: CustomServerTrustManager(server: server)
+            )
         }
     }
 
@@ -101,7 +109,8 @@ public class AuthenticationAPI {
         authorizationCode: String,
         baseURL: URL,
         exceptions: SecurityExceptions,
-        clientCertificate: ClientCertificate? = nil
+        clientCertificate: ClientCertificate? = nil,
+        headers: [String: String] = [:]
     ) -> Promise<TokenInfo> {
         let session: Session
 
@@ -125,7 +134,11 @@ public class AuthenticationAPI {
                 route: AuthenticationRoute.token(authorizationCode: authorizationCode),
                 baseURL: baseURL
             )
-            let request = session.request(routeInfo)
+            var urlRequest = try routeInfo.asURLRequest()
+            for (name, value) in headers where urlRequest.value(forHTTPHeaderField: name) == nil {
+                urlRequest.setValue(value, forHTTPHeaderField: name)
+            }
+            let request = session.request(urlRequest)
 
             request.validateAuth().responseObject { (dataresponse: DataResponse<TokenInfo, AFError>) in
                 switch dataresponse.result {

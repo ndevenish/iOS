@@ -61,7 +61,8 @@ public class TokenManager {
             authorizationCode: code,
             baseURL: url,
             exceptions: connectionInfo.securityExceptions,
-            clientCertificate: connectionInfo.clientCertificate
+            clientCertificate: connectionInfo.clientCertificate,
+            headers: connectionInfo.externalHeaders(for: url)
         )
     }
 

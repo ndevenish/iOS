@@ -32,6 +32,10 @@ public struct ConnectionInfo: Codable, Equatable {
     public var connectionAccessSecurityLevel: ConnectionSecurityLevel = .undefined
     /// Client certificate for mTLS authentication (optional, iOS only)
     public var clientCertificate: ClientCertificate?
+    /// Custom HTTP headers to attach to every request that targets the external URL. Applies app-wide
+    /// (REST, WebSocket, webview navigation) but only when the resolved request matches `externalURL` —
+    /// intended for authenticating reverse proxies sitting in front of the external address.
+    public var externalHeaders: [String: String] = [:]
     public var internalSSIDs: [String]? {
         didSet {
             overrideActiveURLType = nil
@@ -114,7 +118,8 @@ public struct ConnectionInfo: Codable, Equatable {
         isLocalPushEnabled: Bool,
         securityExceptions: SecurityExceptions,
         connectionAccessSecurityLevel: ConnectionSecurityLevel,
-        clientCertificate: ClientCertificate? = nil
+        clientCertificate: ClientCertificate? = nil,
+        externalHeaders: [String: String] = [:]
     ) {
         self.externalURL = externalURL
         self.internalURL = internalURL
@@ -128,6 +133,7 @@ public struct ConnectionInfo: Codable, Equatable {
         self.securityExceptions = securityExceptions
         self.connectionAccessSecurityLevel = connectionAccessSecurityLevel
         self.clientCertificate = clientCertificate
+        self.externalHeaders = externalHeaders
     }
 
     public init(from decoder: Decoder) throws {
@@ -155,6 +161,10 @@ public struct ConnectionInfo: Codable, Equatable {
             ClientCertificate.self,
             forKey: .clientCertificate
         )
+        self.externalHeaders = try container.decodeIfPresent(
+            [String: String].self,
+            forKey: .externalHeaders
+        ) ?? [:]
     }
 
     public enum URLType: Int, Codable, CaseIterable, CustomStringConvertible, CustomDebugStringConvertible {
@@ -353,6 +363,28 @@ public struct ConnectionInfo: Codable, Equatable {
         }
     }
 
+    /// The configured custom headers that apply to `url`, i.e. the external headers when `url` targets the
+    /// external address, otherwise none. Returns an empty dictionary when no external URL / headers are set.
+    public func externalHeaders(for url: URL) -> [String: String] {
+        guard !externalHeaders.isEmpty, let externalURL, url.baseIsEqual(to: externalURL) else {
+            return [:]
+        }
+        return externalHeaders
+    }
+
+    /// Attaches the configured external headers to `request` when its URL targets the external address.
+    /// Existing header values on the request take precedence and are not overwritten.
+    public func applyExternalHeaders(to request: inout URLRequest) {
+        guard let url = request.url else { return }
+        let headers = externalHeaders(for: url)
+        guard !headers.isEmpty else { return }
+        Current.Log
+            .verbose("Attaching custom headers (\(headers.keys.sorted().joined(separator: ", "))) to \(url.path)")
+        for (name, value) in headers where request.value(forHTTPHeaderField: name) == nil {
+            request.setValue(value, forHTTPHeaderField: name)
+        }
+    }
+
     /// Returns a URL for troubleshooting purposes, such as displaying in error messages or running connectivity checks.
     /// This method provides read-only access to connection URLs that are otherwise private.
     /// - Parameter type: The type of URL to retrieve for troubleshooting
@@ -449,6 +481,9 @@ class ServerRequestAdapter: RequestAdapter {
                 completion(.failure(ServerConnectionError.noActiveURL(server.info.name)))
             }
         }
+
+        // Attach any custom headers configured for the external address (based on the final request URL).
+        server.info.connection.applyExternalHeaders(to: &updatedRequest)
 
         completion(.success(updatedRequest))
     }

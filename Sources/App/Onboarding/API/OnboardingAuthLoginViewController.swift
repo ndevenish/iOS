@@ -61,7 +61,13 @@ class OnboardingAuthLoginViewControllerImpl: UIViewController, OnboardingAuthLog
     }
 
     @objc private func refresh() {
-        webView.load(.init(url: authDetails.url))
+        // Custom external headers only reach this top-level navigation; an authenticating proxy is
+        // expected to set a session cookie there that covers the login page's own sub-requests.
+        var request = URLRequest(url: authDetails.url)
+        for (name, value) in authDetails.headers where request.value(forHTTPHeaderField: name) == nil {
+            request.setValue(value, forHTTPHeaderField: name)
+        }
+        webView.load(request)
     }
 
     override func viewDidLoad() {

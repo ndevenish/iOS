@@ -105,6 +105,11 @@ extension WebViewController: WebViewControllerProtocol {
 
     func load(request: URLRequest) {
         Current.Log.verbose("Requesting webView navigation to \(String(describing: request.url?.absoluteString))")
+        // Attach any custom headers configured for the external address. Note WKWebView only applies these
+        // to this top-level navigation request, not to sub-resources or in-page XHR/fetch requests.
+        var request = request
+        server.info.connection.applyExternalHeaders(to: &request)
+        lastLoadedExternalHeaders = request.url.map { server.info.connection.externalHeaders(for: $0) }
         webView.load(request)
     }
 

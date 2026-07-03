@@ -16,6 +16,7 @@ extension WebViewController {
             let authDetails = try OnboardingAuthDetails(baseURL: baseURL)
             authDetails.exceptions = connectionInfo.securityExceptions
             authDetails.clientCertificate = connectionInfo.clientCertificate
+            authDetails.headers = connectionInfo.externalHeaders(for: baseURL)
 
             let login = OnboardingAuthLoginImpl()
 
@@ -29,7 +30,8 @@ extension WebViewController {
                     authorizationCode: result.code,
                     baseURL: correctedURL ?? baseURL,
                     exceptions: authDetails.exceptions,
-                    clientCertificate: authDetails.clientCertificate
+                    clientCertificate: authDetails.clientCertificate,
+                    headers: connectionInfo.externalHeaders(for: correctedURL ?? baseURL)
                 ).map { (correctedURL, $0) }
             }.done { [weak self] correctedURL, tokenInfo in
                 guard let self else { return }

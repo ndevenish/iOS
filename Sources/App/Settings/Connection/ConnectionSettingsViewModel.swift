@@ -21,6 +21,7 @@ final class ConnectionSettingsViewModel: ObservableObject {
     @Published var deviceName: String = ""
     @Published var internalURL: String = ""
     @Published var externalURL: String = ""
+    @Published var customHeadersSummary: String = ""
     @Published var securityLevel: ConnectionSecurityLevel = .mostSecure
     @Published var locationPrivacy: ServerLocationPrivacy = .never
     @Published var sensorPrivacy: ServerSensorPrivacy = .none
@@ -148,6 +149,10 @@ final class ConnectionSettingsViewModel: ObservableObject {
         securityLevel = info.connection.connectionAccessSecurityLevel
         locationPrivacy = info.setting(for: .locationPrivacy)
         sensorPrivacy = info.setting(for: .sensorPrivacy)
+        let headerCount = info.connection.externalHeaders.count
+        customHeadersSummary = headerCount == 0
+            ? L10n.Settings.ConnectionSection.CustomHeaders.none
+            : String(headerCount)
         updateURLs()
         updateCanRetryLocalPush()
     }
